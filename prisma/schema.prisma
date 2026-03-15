@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskType {
+  speech
+  meeting
+  todo
+}
+
+model Task {
+  id        String   @id @default(cuid())
+  type      TaskType
+  title     String
+  status    String   @default("done")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  speechTask  SpeechTask?
+  meetingTask MeetingTask?
+  todoTask    TodoTask?
+}
+
+model SpeechTask {
+  id               String @id @default(cuid())
+  taskId            String @unique
+  speechType        String
+  scenario          String
+  audience          String
+  duration          String
+  tone              String
+  requirementsJson  String
+  bannedWords       String
+  sourceText        String
+  notes             String
+  titlesJson        String
+  outline           String
+  fullDraft         String
+  shortDraft        String
+  quotesJson        String
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model MeetingTask {
+  id               String @id @default(cuid())
+  taskId            String @unique
+  meetingName       String
+  meetingTime       String
+  location          String
+  host              String
+  attendees         String
+  summaryType       String
+  rawTranscript     String
+  notes             String
+  formalMinutes     String
+  executiveSummary  String
+  decisionsJson     String
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model TodoTask {
+  id              String @id @default(cuid())
+  taskId           String @unique
+  sourceMeetingId  String?
+  itemsJson        String
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model Material {
+  id             String   @id @default(cuid())
+  title          String
+  type           String
+  tags           String
+  content        String
+  sourceTaskType String
+  sourceTaskId   String
+  createdAt      DateTime @default(now())
+}
+
+model Template {
+  id                 String   @id @default(cuid())
+  name               String
+  type               String
+  systemPrompt       String
+  userPromptTemplate String
+  isDefault          Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
